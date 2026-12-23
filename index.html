@@ -170,7 +170,13 @@
     <p class="status" id="status" aria-live="polite"></p>
     <div class="actions__buttons">
       <button type="button" class="btn btn--outline" id="btn-preview">Perbarui Pratinjau</button>
-      <button type="button" class="btn btn--gold" id="btn-unduh">Unduh Undangan</button>
+      <div class="menu">
+        <button type="button" class="btn btn--gold" id="btn-buat" aria-haspopup="true" aria-expanded="false" aria-controls="menu-unduh">Buat Undangan</button>
+        <div class="actions__menu" id="menu-unduh" role="menu" aria-label="Buat undangan" hidden>
+          <button type="button" class="btn btn--ghost" id="btn-unduh" role="menuitem">Unduh Undangan</button>
+          <button type="button" class="btn btn--ghost" id="btn-link" role="menuitem">Aktifkan Link Undangan</button>
+        </div>
+      </div>
       <button type="button" class="btn btn--ghost" id="btn-contoh">Kosongkan Formulir</button>
     </div>
   </div>

@@ -268,6 +268,44 @@ body {
   justify-content: center;
 }
 
+.menu {
+  position: relative;
+  display: flex;
+}
+
+.actions__menu {
+  position: absolute;
+  bottom: calc(100% + 0.6rem);
+  right: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-width: 15rem;
+  max-width: calc(100vw - 2rem);
+  padding: 0.45rem;
+  background: var(--card);
+  border: 1px solid rgba(180, 145, 88, 0.45);
+  border-radius: 14px;
+  box-shadow: 0 12px 30px rgba(74, 21, 32, 0.18);
+}
+
+.actions__menu[hidden] { display: none; }
+
+.actions__menu .btn {
+  justify-content: flex-start;
+  width: 100%;
+  border-color: transparent;
+  border-radius: 10px;
+  padding: 0.55rem 0.9rem;
+}
+
+.actions__menu .btn:hover {
+  background-color: rgba(180, 145, 88, 0.16);
+  transform: none;
+  box-shadow: none;
+}
+
 .btn {
   display: inline-flex;
   align-items: center;
@@ -350,6 +388,8 @@ body {
 
   .actions__buttons { justify-content: flex-start; }
   .actions__buttons .btn { flex: 1 1 auto; padding-inline: 1rem; }
+  .actions__buttons .menu { flex: 1 1 auto; }
+  .menu > .btn { width: 100%; }
 
   body { padding-bottom: 140px; }
 }

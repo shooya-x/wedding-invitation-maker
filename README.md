@@ -10,7 +10,7 @@ Situs statis: form untuk mengisi data calon pengantin, lalu mengunduh undangan j
 
 1. Buka `index.html` (dobel-klik, atau lewat hosting).
 2. Isi data mempelai, acara, lokasi, rekening.
-3. **Unduh Undangan** → dapat `undangan-{nama}.html`.
+3. **Buat Undangan** → pilih **Unduh Undangan** → dapat `undangan-{nama}.html`.
 4. Unggah file itu ke hosting apa pun. Semua CSS, JS, motif batik, dan galeri sudah di dalamnya.
 
 Isian tersimpan otomatis sebagai draf di browser yang sama. Musik latar boleh dilepas kalau ingin file kecil (≈75 KB); dengan musik file jadi ≈5,6 MB karena lagu ikut ditanam di dalam file.

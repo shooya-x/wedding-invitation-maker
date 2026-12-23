@@ -68,7 +68,10 @@
   var preview = $('preview');
   var statusEl = $('status');
   var btnPreview = $('btn-preview');
+  var btnBuat = $('btn-buat');
+  var menuUnduh = $('menu-unduh');
   var btnUnduh = $('btn-unduh');
+  var btnLink = $('btn-link');
   var btnContoh = $('btn-contoh');
   var musik = $('musik');
   var form = $('builder-form');
@@ -407,8 +410,34 @@
 
   /* ---------- Unduh ---------- */
 
+  function setMenu(buka) {
+    menuUnduh.hidden = !buka;
+    btnBuat.setAttribute('aria-expanded', String(buka));
+  }
+
+  btnBuat.addEventListener('click', function () {
+    setMenu(menuUnduh.hidden);
+  });
+
   btnUnduh.addEventListener('click', function () {
+    setMenu(false);
     unduh();
+  });
+
+  // shortcut: tombol tanpa fitur, isi aksi aktifkan link saat endpoint-nya siap
+  btnLink.addEventListener('click', function () {
+    setMenu(false);
+    setStatus('Fitur aktifkan link undangan belum tersedia.');
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && !menuUnduh.hidden) setMenu(false);
+  });
+
+  document.addEventListener('click', function (e) {
+    if (menuUnduh.hidden) return;
+    if (menuUnduh.contains(e.target) || btnBuat.contains(e.target)) return;
+    setMenu(false);
   });
 
   async function unduh() {
@@ -488,7 +517,7 @@
   var draf = muatDraf();
   isiFormulir(draf || DEFAULTS);
   perbaruiPratinjau();
-  setStatus(draf ? 'Draf sebelumnya dimuat kembali.' : 'Isi data mempelai dan acara, lalu unduh undangannya.');
+  setStatus(draf ? 'Draf sebelumnya dimuat kembali.' : 'Isi data mempelai dan acara, lalu buat undangannya.');
 
   form.addEventListener('submit', function (e) { e.preventDefault(); });
 })();
