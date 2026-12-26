@@ -1,0 +1,413 @@
+/* ============================================================
+   Beranda GasInvite — palet selaras undangan: marun, sogan, krem, emas
+   ============================================================ */
+
+:root {
+  --maroon: #4a1520;
+  --maroon-deep: #380f18;
+  --sogan: #6b4423;
+  --cream: #fdf6e3;
+  --ivory: #f7ecd7;
+  --gold: #b49158;
+  --gold-dark: #8c6b35;
+  --ink: #3d2b1a;
+  --ink-soft: #5a4632;
+  --card: #fffdf6;
+  --shadow: 0 10px 30px rgba(74, 21, 32, 0.12);
+
+  --font-display: "Palatino Linotype", Palatino, "Book Antiqua", Georgia, "Times New Roman", serif;
+  --font-body: "Segoe UI", "Helvetica Neue", "Trebuchet MS", Arial, sans-serif;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: var(--font-body);
+  line-height: 1.65;
+  color: var(--ink);
+  background-color: var(--cream);
+  background-image:
+    repeating-linear-gradient(0deg, rgba(107, 68, 35, 0.045) 0 1px, transparent 1px 56px),
+    repeating-linear-gradient(90deg, rgba(107, 68, 35, 0.045) 0 1px, transparent 1px 56px);
+}
+
+:focus-visible {
+  outline: 3px solid var(--gold-dark);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+.wrap { max-width: 1080px; margin: 0 auto; }
+
+/* ---------- Tombol ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0.55rem 1.3rem;
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-decoration: none;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: transform 200ms ease, box-shadow 200ms ease, background-color 200ms ease;
+}
+
+.btn:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+.btn:active { transform: translateY(0); }
+.btn--lg { min-height: 52px; padding: 0.75rem 1.8rem; font-size: 1rem; }
+
+.btn--gold {
+  background-color: var(--gold);
+  color: var(--maroon-deep);
+  border-color: var(--gold-dark);
+}
+
+.btn--outline {
+  background-color: transparent;
+  color: var(--sogan);
+  border-color: var(--gold-dark);
+}
+
+/* ---------- Kepala ---------- */
+.site-head {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 1.1rem 1.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.brand {
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--maroon);
+  text-decoration: none;
+  letter-spacing: 0.02em;
+}
+
+.brand span { color: var(--gold-dark); }
+
+.site-nav {
+  display: flex;
+  align-items: center;
+  gap: 1.4rem;
+}
+
+.site-nav > a:not(.btn) {
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+  text-decoration: none;
+}
+
+.site-nav > a:not(.btn):hover { color: var(--maroon); }
+
+/* ---------- Hero ---------- */
+.hero {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 2.5rem 1.25rem 3.5rem;
+  display: grid;
+  gap: 2.5rem;
+  align-items: center;
+}
+
+.eyebrow {
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--gold-dark);
+  margin-bottom: 0.7rem;
+}
+
+.hero h1 {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 5vw, 3.1rem);
+  line-height: 1.15;
+  color: var(--maroon);
+  margin-bottom: 1rem;
+}
+
+.hero h1 em { color: var(--gold-dark); font-style: italic; }
+
+.lead {
+  font-size: 1.05rem;
+  color: var(--ink-soft);
+  max-width: 32rem;
+}
+
+.hero__cta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+  margin-top: 1.6rem;
+}
+
+.hero__points {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.4rem;
+  margin-top: 1.6rem;
+  list-style: none;
+  font-size: 0.9rem;
+  color: var(--ink-soft);
+}
+
+.hero__points li::before {
+  content: "\2713";
+  color: var(--gold-dark);
+  font-weight: 700;
+  margin-right: 0.4rem;
+}
+
+/* ---------- Bidikan ponsel di hero ---------- */
+.hero__art { display: flex; justify-content: center; }
+
+.phone {
+  width: min(300px, 100%);
+  background: var(--maroon-deep);
+  border: 9px solid #2b1216;
+  border-radius: 32px;
+  box-shadow: 0 18px 45px rgba(56, 15, 24, 0.35), inset 0 0 0 2px rgba(180, 145, 88, 0.5);
+  overflow: hidden;
+}
+
+.invite {
+  position: relative;
+  min-height: 470px;
+  padding: 2.6rem 1.4rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  background: var(--maroon);
+  color: var(--cream);
+  overflow: hidden;
+}
+
+.invite__batik {
+  position: absolute;
+  inset: 0;
+  background: url("../assets/patterns/batik-kawung.svg") repeat;
+  background-size: 110px 110px;
+  opacity: 0.12;
+  pointer-events: none;
+}
+
+.invite > * { position: relative; }
+
+.invite__eyebrow {
+  font-size: 0.7rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+.invite__names {
+  font-family: var(--font-display);
+  font-size: 1.9rem;
+  line-height: 1.25;
+  margin: 0.8rem 0 0.6rem;
+}
+
+.invite__names span { color: var(--gold); font-style: italic; }
+
+.invite__rule {
+  width: 54px;
+  height: 2px;
+  background: var(--gold);
+  margin: 0.4rem 0 0.8rem;
+}
+
+.invite__date { font-size: 0.9rem; color: var(--ivory); }
+.invite__hint { font-size: 0.78rem; color: rgba(253, 246, 227, 0.75); margin-top: 0.9rem; }
+.invite__btn { margin-top: 1.4rem; font-size: 0.85rem; min-height: 40px; }
+
+/* ---------- Bagian umum ---------- */
+.section { padding: 3.5rem 1.25rem; }
+
+.section--tinted {
+  background-color: var(--ivory);
+  border-top: 1px solid rgba(180, 145, 88, 0.25);
+  border-bottom: 1px solid rgba(180, 145, 88, 0.25);
+}
+
+.section__title {
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 3.4vw, 2.1rem);
+  color: var(--maroon);
+  margin-bottom: 1.8rem;
+  max-width: 34rem;
+}
+
+.center { text-align: center; margin-top: 2.2rem; }
+
+/* ---------- Kartu fitur ---------- */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 1rem;
+}
+
+.card {
+  background: var(--card);
+  border: 1px solid rgba(180, 145, 88, 0.4);
+  border-radius: 14px;
+  padding: 1.3rem 1.3rem 1.1rem;
+  box-shadow: var(--shadow);
+}
+
+.card h3 {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  color: var(--maroon);
+  margin-bottom: 0.4rem;
+}
+
+.card p { font-size: 0.92rem; color: var(--ink-soft); }
+
+.card code {
+  font-size: 0.85em;
+  background: var(--ivory);
+  padding: 0.1rem 0.3rem;
+  border-radius: 4px;
+  word-break: break-word;
+}
+
+/* ---------- Langkah ---------- */
+.steps {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 1.2rem;
+}
+
+.step {
+  background: var(--card);
+  border: 1px solid rgba(180, 145, 88, 0.4);
+  border-radius: 14px;
+  padding: 1.4rem;
+  box-shadow: var(--shadow);
+}
+
+.step__num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  margin-bottom: 0.7rem;
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--maroon-deep);
+  background: var(--gold);
+  border-radius: 50%;
+}
+
+.step h3 {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  color: var(--maroon);
+  margin-bottom: 0.35rem;
+}
+
+.step p { font-size: 0.92rem; color: var(--ink-soft); }
+
+/* ---------- Contoh ---------- */
+.contoh {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 1rem;
+}
+
+.contoh__card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 190px;
+  padding: 1.6rem;
+  text-align: center;
+  text-decoration: none;
+  color: var(--cream);
+  background: var(--maroon);
+  border: 1px solid var(--gold);
+  border-radius: 14px;
+  box-shadow: var(--shadow);
+  transition: transform 200ms ease;
+}
+
+.contoh__card--alt { background: var(--sogan); }
+.contoh__card:hover { transform: translateY(-3px); }
+
+.contoh__label {
+  font-size: 0.72rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+.contoh__names {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+}
+
+.contoh__link { font-size: 0.88rem; color: var(--ivory); margin-top: 0.3rem; }
+
+/* ---------- Pita ajakan ---------- */
+.cta-band {
+  padding: 3.5rem 1.25rem;
+  text-align: center;
+  background: var(--maroon);
+  color: var(--cream);
+}
+
+.cta-band h2 {
+  font-family: var(--font-display);
+  font-size: clamp(1.6rem, 3.6vw, 2.2rem);
+  margin-bottom: 0.5rem;
+}
+
+.cta-band p { color: var(--ivory); margin-bottom: 1.5rem; }
+
+/* ---------- Kaki ---------- */
+.site-foot {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 1.8rem 1.25rem 2.2rem;
+  text-align: center;
+  font-size: 0.88rem;
+  color: var(--ink-soft);
+}
+
+.site-foot a { color: var(--gold-dark); font-weight: 600; text-decoration: none; }
+.site-foot a:hover { text-decoration: underline; }
+
+/* ---------- Responsif ---------- */
+@media (min-width: 920px) {
+  .hero { grid-template-columns: 1.15fr 0.85fr; padding-top: 3.5rem; padding-bottom: 4.5rem; }
+}
+
+@media (max-width: 640px) {
+  .site-nav > a:not(.btn) { display: none; }
+  .site-head { justify-content: space-between; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  * { transition: none !important; animation: none !important; }
+}

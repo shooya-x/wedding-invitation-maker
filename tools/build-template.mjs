@@ -1,4 +1,4 @@
-// Builds template.js + audio.js (root) from demo/index.html + css + js + assets.
+// Builds js/template.js + js/audio.js from demo/index.html + css + js + assets.
 // Run: node tools/build-template.mjs  (works from any cwd)
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -68,9 +68,9 @@ const template =
   `window.WEDDING_TEMPLATE = { html: ${JSON.stringify(html)}, audioPlaceholder: "${AUDIO_PLACEHOLDER}" };\n`;
 const audio = `window.WEDDING_AUDIO = "${dataUri(join(root, 'assets/audio/Payung Teduh - Akad.mp3'))}";\n`;
 
-writeFileSync(join(root, 'template.js'), template);
-writeFileSync(join(root, 'audio.js'), audio);
+writeFileSync(join(root, 'js/template.js'), template);
+writeFileSync(join(root, 'js/audio.js'), audio);
 
-console.log(`built template.js  ${Buffer.byteLength(template)} bytes`);
-console.log(`built audio.js     ${Buffer.byteLength(audio)} bytes`);
+console.log(`built js/template.js  ${Buffer.byteLength(template)} bytes`);
+console.log(`built js/audio.js     ${Buffer.byteLength(audio)} bytes`);
 console.log(`embedded svg data URIs: ${galleryCount} | unique files cached: ${cache.size}`);

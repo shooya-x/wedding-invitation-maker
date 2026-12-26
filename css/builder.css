@@ -48,6 +48,20 @@ body {
   text-align: center;
 }
 
+.topbar__nav {
+  text-align: left;
+  margin-bottom: 0.4rem;
+}
+
+.topbar__nav a {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--gold-dark);
+  text-decoration: none;
+}
+
+.topbar__nav a:hover { text-decoration: underline; }
+
 .topbar__title {
   font-family: var(--font-display);
   font-size: 2rem;

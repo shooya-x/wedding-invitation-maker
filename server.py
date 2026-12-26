@@ -32,7 +32,7 @@ RATE_LIMIT = 10          # maksimal kiriman RSVP per IP ...
 RATE_WINDOW = 60         # ... per detik
 PUBLISH_LIMIT = 10       # maksimal terbit undangan baru per IP ...
 PUBLISH_WINDOW = 3600    # ... per jam
-RESERVED_SLUGS = ('api', 'u')
+RESERVED_SLUGS = ('api', 'u', 'buat')
 
 _db = None
 _db_lock = threading.Lock()
@@ -309,6 +309,11 @@ class Handler(SimpleHTTPRequestHandler):
         if path.startswith('/api/'):
             self.send_error(405)
             return
+        if path in ('/buat', '/buat/'):
+            self.path = '/buat.html'
+            if self._static_allowed():
+                super().do_HEAD()
+            return
         m = SLUG_PATH_RE.match(path)
         if m:
             row = find_undangan(m.group(1))
@@ -333,6 +338,11 @@ class Handler(SimpleHTTPRequestHandler):
             return
         if parts.path.startswith('/api/'):
             self._send_json(404, {'error': 'Endpoint tidak ditemukan.'})
+            return
+        if parts.path in ('/buat', '/buat/'):
+            self.path = '/buat.html'
+            if self._static_allowed():
+                super().do_GET()
             return
         # Undangan terbit: https://gasinvite.web.id/{nama-pasangan}
         m = SLUG_PATH_RE.match(parts.path)
