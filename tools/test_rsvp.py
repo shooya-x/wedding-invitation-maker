@@ -102,6 +102,13 @@ class RsvpApiTest(unittest.TestCase):
         status, _, body = self.request('GET', '/')
         self.assertEqual(status, 200)
         self.assertIn(b'Pembuat Undangan', body)
+        for link in (b'href="/buat"', b'href="/demo"', b'href="/demo2"'):
+            self.assertIn(link, body)
+
+        for path in ('/buat', '/buat/', '/demo', '/demo/', '/demo2', '/demo2/'):
+            status, _, body = self.request('GET', path)
+            self.assertEqual(status, 200, path)
+            self.assertIn(b'<!DOCTYPE html>', body, path)
 
         for path in ('/data/rsvp.db', '/server.py', '/.git/config', '/.gitignore', '/tools/test_rsvp.py',
                      '/%2egit/config', '/data%2frsvp.db'):

@@ -32,7 +32,12 @@ RATE_LIMIT = 10          # maksimal kiriman RSVP per IP ...
 RATE_WINDOW = 60         # ... per detik
 PUBLISH_LIMIT = 10       # maksimal terbit undangan baru per IP ...
 PUBLISH_WINDOW = 3600    # ... per jam
-RESERVED_SLUGS = ('api', 'u', 'buat')
+RESERVED_SLUGS = ('api', 'u', 'buat', 'demo', 'demo2')
+CLEAN_PATHS = {
+    '/buat': '/buat.html', '/buat/': '/buat.html',
+    '/demo': '/demo/index.html', '/demo/': '/demo/index.html',
+    '/demo2': '/demo2/index.html', '/demo2/': '/demo2/index.html',
+}
 
 _db = None
 _db_lock = threading.Lock()
@@ -309,8 +314,8 @@ class Handler(SimpleHTTPRequestHandler):
         if path.startswith('/api/'):
             self.send_error(405)
             return
-        if path in ('/buat', '/buat/'):
-            self.path = '/buat.html'
+        if path in CLEAN_PATHS:
+            self.path = CLEAN_PATHS[path]
             if self._static_allowed():
                 super().do_HEAD()
             return
@@ -339,8 +344,8 @@ class Handler(SimpleHTTPRequestHandler):
         if parts.path.startswith('/api/'):
             self._send_json(404, {'error': 'Endpoint tidak ditemukan.'})
             return
-        if parts.path in ('/buat', '/buat/'):
-            self.path = '/buat.html'
+        if parts.path in CLEAN_PATHS:
+            self.path = CLEAN_PATHS[parts.path]
             if self._static_allowed():
                 super().do_GET()
             return
