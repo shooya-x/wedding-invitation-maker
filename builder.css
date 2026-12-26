@@ -353,6 +353,12 @@ body {
 
 .status.is-error { color: var(--danger); font-weight: 600; }
 
+.status a {
+  color: var(--gold-dark);
+  font-weight: 600;
+  word-break: break-all;
+}
+
 /* ---------- Desktop: dua kolom ---------- */
 @media (min-width: 1024px) {
   .layout { grid-template-columns: 460px minmax(0, 1fr); }

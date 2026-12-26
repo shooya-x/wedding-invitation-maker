@@ -72,6 +72,8 @@
   var menuUnduh = $('menu-unduh');
   var btnUnduh = $('btn-unduh');
   var btnLink = $('btn-link');
+  var linkHasil = $('link-hasil');
+  var linkHasilUrl = $('link-hasil-url');
   var btnContoh = $('btn-contoh');
   var musik = $('musik');
   var form = $('builder-form');
@@ -298,7 +300,16 @@
     if (mapsResepsi) mapsResepsi.setAttribute('href', v.maps.trim());
 
     doc.body.setAttribute('data-tanggal', v.tanggal + 'T' + v['akad-mulai'] + ':00+07:00');
+    doc.body.setAttribute('data-undangan', buatSlug(priaPanggil, wanitaPanggil));
     doc.title = 'Undangan Pernikahan \u2014 ' + priaPanggil + ' & ' + wanitaPanggil;
+
+    // Undangan hasil unduhan bisa diunggah ke host mana pun; RSVP mengarah ke API pembuat.
+    var rsvpMeta = doc.createElement('meta');
+    rsvpMeta.setAttribute('name', 'wedding-api');
+    rsvpMeta.setAttribute('content', /^https?:$/.test(window.location.protocol)
+      ? window.location.origin + '/api/rsvp'
+      : 'https://gasinvite.web.id/api/rsvp');
+    doc.head.appendChild(rsvpMeta);
 
     var meta = doc.querySelector('meta[name="description"]');
     if (meta) {
@@ -408,11 +419,94 @@
     return audioPromise;
   }
 
-  /* ---------- Unduh ---------- */
+  /* ---------- Unduh & terbitkan link ---------- */
+
+  var PUBLISH_KEY = 'undangan-terbit';
+
+  function apiBase() {
+    return /^https?:$/.test(window.location.protocol)
+      ? window.location.origin
+      : 'https://gasinvite.web.id';
+  }
+
+  function alamatPublik(path) {
+    return apiBase() + path;
+  }
+
+  function muatTerbit() {
+    try {
+      var data = JSON.parse(localStorage.getItem(PUBLISH_KEY) || 'null');
+      return data && data.slug && data.token ? data : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function simpanTerbit(data) {
+    try {
+      localStorage.setItem(PUBLISH_KEY, JSON.stringify(data));
+    } catch (e) {
+      /* localStorage bisa gagal — link tetap tampil, pembaruan berikutnya jadi link baru */
+    }
+  }
+
+  function tampilkanLink(slug) {
+    if (!linkHasil || !linkHasilUrl || !slug) return;
+    var url = alamatPublik('/' + slug);
+    linkHasilUrl.href = url;
+    linkHasilUrl.textContent = url;
+    linkHasil.hidden = false;
+  }
 
   function setMenu(buka) {
     menuUnduh.hidden = !buka;
     btnBuat.setAttribute('aria-expanded', String(buka));
+  }
+
+  function periksaFormulir() {
+    var errors = validasi();
+    tampilkanError(errors);
+    if (errors.length) {
+      var first = $(errors[0].id);
+      first.focus();
+      setStatus('Periksa kembali isian yang ditandai.', true);
+      return false;
+    }
+    return true;
+  }
+
+  function ambilNilai() {
+    var v = {};
+    FIELD_DEFS.forEach(function (f) { v[f.id] = $(f.id).value; });
+    return v;
+  }
+
+  async function siapkanHtml(v) {
+    var built = bangunDokumen(v);
+    if (built.error) return { error: built.error };
+
+    var html = built.html;
+    var pakaiMusik = musik.checked;
+    if (pakaiMusik && !window.WEDDING_AUDIO) {
+      setStatus('Menyiapkan berkas musik\u2026');
+      try {
+        await muatAudio();
+      } catch (e) {
+        pakaiMusik = false;
+      }
+    }
+
+    var pesanMusik = '';
+    if (pakaiMusik && window.WEDDING_AUDIO) {
+      html = html.split(window.WEDDING_TEMPLATE.audioPlaceholder || AUDIO_FALLBACK_SRC)
+        .join(window.WEDDING_AUDIO);
+    } else {
+      html = html.replace(AUDIO_RE, '');
+      if (musik.checked) {
+        pesanMusik = ' Musik latar gagal disertakan, undangan dibuat tanpa musik.';
+      }
+    }
+    return { html: html, pesanMusik: pesanMusik };
   }
 
   btnBuat.addEventListener('click', function () {
@@ -424,10 +518,9 @@
     unduh();
   });
 
-  // shortcut: tombol tanpa fitur, isi aksi aktifkan link saat endpoint-nya siap
   btnLink.addEventListener('click', function () {
     setMenu(false);
-    setStatus('Fitur aktifkan link undangan belum tersedia.');
+    aktifkanLink();
   });
 
   document.addEventListener('keydown', function (e) {
@@ -441,51 +534,17 @@
   });
 
   async function unduh() {
-    var errors = validasi();
-    tampilkanError(errors);
-    if (errors.length) {
-      var first = $(errors[0].id);
-      first.focus();
-      setStatus('Periksa kembali isian yang ditandai.', true);
+    if (!periksaFormulir()) return;
+    var siap = await siapkanHtml(ambilNilai());
+    if (siap.error) {
+      setStatus(siap.error, true);
       return;
     }
 
-    var v = {};
-    FIELD_DEFS.forEach(function (f) { v[f.id] = $(f.id).value; });
-    var built = bangunDokumen(v);
-    if (built.error) {
-      setStatus(built.error, true);
-      return;
-    }
-
-    var html = built.html;
-    var pakaiMusik = musik.checked;
-
-    if (pakaiMusik && !window.WEDDING_AUDIO) {
-      btnUnduh.disabled = true;
-      setStatus('Menyiapkan berkas musik\u2026');
-      try {
-        await muatAudio();
-      } catch (e) {
-        pakaiMusik = false;
-      }
-      btnUnduh.disabled = false;
-    }
-
-    var pesanMusik = '';
-    if (pakaiMusik && window.WEDDING_AUDIO) {
-      html = html.split(window.WEDDING_TEMPLATE.audioPlaceholder || AUDIO_FALLBACK_SRC)
-        .join(window.WEDDING_AUDIO);
-    } else {
-      html = html.replace(AUDIO_RE, '');
-      if (musik.checked) {
-        pesanMusik = ' Musik latar gagal disertakan, undangan diunduh tanpa musik.';
-      }
-    }
-
+    var v = ambilNilai();
     var slug = buatSlug(v['pria-panggilan'], v['wanita-panggilan']);
     var namaBerkas = 'undangan-' + slug + '.html';
-    var url = URL.createObjectURL(new Blob([html], { type: 'text/html;charset=utf-8' }));
+    var url = URL.createObjectURL(new Blob([siap.html], { type: 'text/html;charset=utf-8' }));
     var a = document.createElement('a');
     a.href = url;
     a.download = namaBerkas;
@@ -494,7 +553,53 @@
     a.remove();
     setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
 
-    setStatus('Unduhan dimulai: ' + namaBerkas + '.' + pesanMusik, musik.checked && pesanMusik !== '');
+    setStatus('Unduhan dimulai: ' + namaBerkas + '.' + siap.pesanMusik,
+      musik.checked && siap.pesanMusik !== '');
+  }
+
+  async function aktifkanLink() {
+    if (!periksaFormulir()) return;
+
+    var v = ambilNilai();
+    var terbit = muatTerbit();
+    btnLink.disabled = true;
+    btnUnduh.disabled = true;
+    try {
+      var siap = await siapkanHtml(v);
+      if (siap.error) {
+        setStatus(siap.error, true);
+        return;
+      }
+      setStatus('Menerbitkan undangan\u2026');
+
+      var res = await fetch(apiBase() + '/api/undangan', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({
+          html: siap.html,
+          slug: buatSlug(v['pria-panggilan'], v['wanita-panggilan']),
+          token: terbit ? terbit.token : ''
+        })
+      });
+      var data = await res.json().catch(function () { return {}; });
+      if (!res.ok) {
+        setStatus(data.error || 'Gagal menerbitkan undangan. Coba lagi.', true);
+        return;
+      }
+
+      simpanTerbit({
+        slug: data.slug,
+        token: data.token || (terbit ? terbit.token : '')
+      });
+      tampilkanLink(data.slug);
+      setStatus((data.updated ? 'Link undangan diperbarui.' : 'Undangan berhasil diterbitkan.') +
+        siap.pesanMusik, musik.checked && siap.pesanMusik !== '');
+    } catch (e) {
+      setStatus('Gagal menerbitkan undangan. Periksa koneksi lalu coba lagi.', true);
+    } finally {
+      btnLink.disabled = false;
+      btnUnduh.disabled = false;
+    }
   }
 
   /* ---------- Muat ulang contoh ---------- */
@@ -518,6 +623,8 @@
   isiFormulir(draf || DEFAULTS);
   perbaruiPratinjau();
   setStatus(draf ? 'Draf sebelumnya dimuat kembali.' : 'Isi data mempelai dan acara, lalu buat undangannya.');
+  var terbitTersimpan = muatTerbit();
+  if (terbitTersimpan) tampilkanLink(terbitTersimpan.slug);
 
   form.addEventListener('submit', function (e) { e.preventDefault(); });
 })();

@@ -7,7 +7,7 @@
   <title>Undangan Pernikahan — Surya &amp; Fransiska</title>
   <link rel="stylesheet" href="../css/style.css">
 </head>
-<body class="cover-open" data-tanggal="2028-02-06T08:00:00+07:00">
+<body class="cover-open" data-tanggal="2028-02-06T08:00:00+07:00" data-undangan="surya-fransiska">
 
   <!-- ============ 1. Cover / layar pembuka ============ -->
   <div class="cover" id="cover" role="dialog" aria-modal="true" aria-labelledby="cover-title">
@@ -128,7 +128,7 @@
         <form class="rsvp-form" id="rsvp-form" novalidate>
           <div class="field">
             <label for="rsvp-nama">Nama <span aria-hidden="true">*</span></label>
-            <input type="text" id="rsvp-nama" name="nama" required autocomplete="name" placeholder="Nama Anda">
+            <input type="text" id="rsvp-nama" name="nama" required maxlength="80" autocomplete="name" placeholder="Nama Anda">
             <p class="field__error" id="err-nama" hidden>Mohon isi nama Anda.</p>
           </div>
 
@@ -142,10 +142,11 @@
 
           <div class="field">
             <label for="rsvp-pesan">Ucapan &amp; Doa</label>
-            <textarea id="rsvp-pesan" name="pesan" rows="4" placeholder="Tulis ucapan dan doa terbaikmu..."></textarea>
+            <textarea id="rsvp-pesan" name="pesan" rows="4" maxlength="1000" placeholder="Tulis ucapan dan doa terbaikmu..."></textarea>
           </div>
 
           <button type="submit" class="btn btn--gold">Kirim Ucapan</button>
+          <p class="field__error" id="err-kirim" role="alert" hidden></p>
         </form>
 
         <ul class="rsvp-list" id="rsvp-list" aria-live="polite"></ul>
@@ -186,6 +187,6 @@
     <span aria-hidden="true">&#9834;</span>
   </button>
 
-  <script src="../js/main.js"></script>
+  <script src="../js/main.js?v=20261226"></script>
 </body>
 </html>

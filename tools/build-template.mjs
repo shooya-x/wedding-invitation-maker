@@ -47,7 +47,7 @@ const js = readFileSync(join(root, 'js/main.js'), 'utf8');
 
 const html = readFileSync(join(root, 'demo/index.html'), 'utf8')
   .replace('<link rel="stylesheet" href="../css/style.css">', `<style>\n${css}</style>`)
-  .replace('<script src="../js/main.js"></script>', `<script>\n${js}</script>`)
+  .replace(/<script src="\.\.\/js\/main\.js(?:\?[^"]*)?"><\/script>/, `<script>\n${js}</script>`)
   .replace(/src="(\.\.\/assets\/images\/galeri-\d+\.svg)"/g, (_m, ref) => `src="${dataUri(join(root, 'demo', ref))}"`)
   .replace(/src="\.\.\/assets\/audio\/[^"]*\.mp3"/i, `src="${AUDIO_PLACEHOLDER}"`);
 

@@ -114,29 +114,57 @@
     revealEls.forEach(function (el) { el.classList.add('revealed'); });
   }
 
-  /* ---------- 4. Ucapan & RSVP (localStorage) ---------- */
-  var STORAGE_KEY = 'rsvp-ucapan';
+  /* ---------- 4. Ucapan & RSVP (API server, cache lokal) ---------- */
   var form = $('rsvp-form');
   var listEl = $('rsvp-list');
   var countEl = $('rsvp-count');
   var errNama = $('err-nama');
   var errKehadiran = $('err-kehadiran');
+  var errKirim = $('err-kirim');
+  var submitBtn = form ? form.querySelector('button[type="submit"]') : null;
+  var UNDANGAN = (document.body && document.body.getAttribute('data-undangan')) || 'umum';
+  var apiMeta = document.querySelector('meta[name="wedding-api"]');
+  var API_URL = apiMeta ? apiMeta.getAttribute('content') : '/api/rsvp';
+  // Pratinjau di iframe srcdoc (origin opaque) tidak boleh menulis ke server.
+  var PREVIEW = window.location.protocol === 'about:';
+  var CACHE_KEY = 'rsvp-cache:' + UNDANGAN;
+  var entries = [];
+  var previewEntries = [];
 
-  function loadEntries() {
+  function formatTime(iso) {
     try {
-      var raw = window.localStorage.getItem(STORAGE_KEY);
-      var parsed = raw ? JSON.parse(raw) : [];
+      return new Date(iso).toLocaleString('id-ID', {
+        day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit'
+      });
+    } catch (e) {
+      return '';
+    }
+  }
+
+  function prep(entry) {
+    return {
+      nama: String(entry.nama || ''),
+      kehadiran: String(entry.kehadiran || ''),
+      pesan: String(entry.pesan || ''),
+      waktuIso: entry.waktuIso || '',
+      waktuTeks: entry.waktuTeks || formatTime(entry.waktuIso)
+    };
+  }
+
+  function readCache() {
+    try {
+      var parsed = JSON.parse(window.localStorage.getItem(CACHE_KEY) || '[]');
       return Array.isArray(parsed) ? parsed : [];
     } catch (e) {
       return [];
     }
   }
 
-  function saveEntries(entries) {
+  function writeCache(list) {
     try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+      window.localStorage.setItem(CACHE_KEY, JSON.stringify(list.slice(0, 200)));
     } catch (e) {
-      /* localStorage bisa gagal (mode privat/penuh) — daftar tetap tampil di sesi ini */
+      /* localStorage bisa gagal (mode privat/penuh) — tampilan tetap jalan */
     }
   }
 
@@ -181,22 +209,41 @@
 
   function render() {
     if (!listEl || !countEl) return;
-    var entries = loadEntries();
     listEl.textContent = '';
     entries.forEach(function (entry) {
       listEl.appendChild(entryToItem(entry));
     });
-    countEl.textContent = entries.length + ' ucapan diterima';
+    var hadir = entries.filter(function (entry) { return entry.kehadiran === 'Hadir'; }).length;
+    countEl.textContent = entries.length + ' ucapan diterima' +
+      (entries.length ? ' \u00B7 ' + hadir + ' hadir' : '');
   }
 
-  function formatTime(iso) {
-    try {
-      return new Date(iso).toLocaleString('id-ID', {
-        day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit'
-      });
-    } catch (e) {
-      return '';
+  function loadEntries() {
+    if (PREVIEW) {
+      entries = previewEntries.slice();
+      render();
+      return;
     }
+    fetch(API_URL + '?undangan=' + encodeURIComponent(UNDANGAN), {
+      cache: 'no-store',
+      headers: { Accept: 'application/json' }
+    }).then(function (res) {
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return res.json();
+    }).then(function (data) {
+      entries = (Array.isArray(data.items) ? data.items : []).map(prep);
+      writeCache(entries);
+      render();
+    }).catch(function () {
+      entries = readCache().map(prep);
+      render();
+    });
+  }
+
+  function selesaiKirim() {
+    form.reset();
+    var pesanInput = $('rsvp-pesan');
+    if (pesanInput) pesanInput.focus();
   }
 
   if (form) {
@@ -214,6 +261,7 @@
       var valid = true;
       if (errNama) errNama.hidden = true;
       if (errKehadiran) errKehadiran.hidden = true;
+      if (errKirim) errKirim.hidden = true;
 
       if (!nama) {
         if (errNama) errNama.hidden = false;
@@ -225,24 +273,54 @@
       }
       if (!valid) return;
 
-      var now = new Date().toISOString();
-      var entries = loadEntries();
-      entries.unshift({
-        nama: nama,
-        kehadiran: kehadiran,
-        pesan: pesan,
-        waktuIso: now,
-        waktuTeks: formatTime(now)
-      });
-      saveEntries(entries);
-      render();
+      var payload = { undangan: UNDANGAN, nama: nama, kehadiran: kehadiran, pesan: pesan };
 
-      form.reset();
-      if (pesanInput) pesanInput.focus();
+      if (PREVIEW) {
+        previewEntries.unshift(prep({
+          nama: nama,
+          kehadiran: kehadiran,
+          pesan: pesan,
+          waktuIso: new Date().toISOString()
+        }));
+        entries = previewEntries.slice();
+        render();
+        selesaiKirim();
+        return;
+      }
+
+      if (submitBtn) submitBtn.disabled = true;
+
+      fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify(payload)
+      }).then(function (res) {
+        return res.json().catch(function () { return {}; }).then(function (data) {
+          if (!res.ok) {
+            var err = new Error(data.error || 'Gagal mengirim ucapan.');
+            err.fromServer = true;
+            throw err;
+          }
+          return data;
+        });
+      }).then(function (data) {
+        entries.unshift(prep(data.item || payload));
+        writeCache(entries);
+        render();
+        selesaiKirim();
+      }).catch(function (err) {
+        if (!errKirim) return;
+        errKirim.textContent = err && err.fromServer
+          ? err.message
+          : 'Gagal mengirim ucapan. Periksa koneksi lalu coba lagi.';
+        errKirim.hidden = false;
+      }).then(function () {
+        if (submitBtn) submitBtn.disabled = false;
+      });
     });
   }
 
-  render();
+  loadEntries();
 
   /* ---------- 5. Salin nomor rekening ---------- */
   var copyBtn = $('copy-btn');
