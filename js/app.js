@@ -410,7 +410,7 @@
     if (!audioPromise) {
       audioPromise = new Promise(function (resolve, reject) {
         var s = document.createElement('script');
-        s.src = '/js/audio.js';
+        s.src = 'js/audio.js';
         s.addEventListener('load', function () { resolve(); });
         s.addEventListener('error', function () { reject(new Error('audio.js gagal dimuat')); });
         document.head.appendChild(s);

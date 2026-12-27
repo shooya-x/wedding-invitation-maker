@@ -34,7 +34,7 @@ Default bind `127.0.0.1` (cocok di belakang Cloudflare Tunnel). Tanpa `server.py
 
 ## Ubah desain undangan
 
-Desain tinggal di `demo/index.html` + `css/style.css` + `js/main.js`. Setelah salah satunya diubah, jalankan:
+Desain tinggal di `demo/index.html` + `demo/style.css` + `js/main.js`. Setelah salah satunya diubah, jalankan:
 
 ```
 node tools/build-template.mjs
@@ -52,14 +52,14 @@ buat.html       form + pratinjau (iframe sandbox)
 server.py       server statis + API RSVP & terbit undangan (Python stdlib + SQLite, data di data/rsvp.db)
 css/home.css    tampilan beranda
 css/builder.css tampilan form
-css/style.css   gaya undangan (dipakai demo + sumber template)
 js/app.js       validasi, draf, penyusunan dokumen, unduhan, terbit link
 js/main.js      skrip undangan (dipakai demo + sumber template)
 js/template.js  HASIL GENERATE — jangan diedit manual
 js/audio.js     HASIL GENERATE — jangan diedit manual
 demo/index.html undangan contoh (sumber template)
+demo/style.css  gaya undangan (dipakai demo + sumber template)
 demo2/          contoh tema kedua (editorial minimal)
-assets/         motif batik, galeri SVG, lagu
+assets/         motif batik, galeri SVG, lagu, ornamen demo2
 tools/build-template.mjs  pembuat js/template.js + js/audio.js
 tools/test_rsvp.py        uji API RSVP & proteksi file
 data/           database RSVP (dibuat otomatis, tidak ikut git)

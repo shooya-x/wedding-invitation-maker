@@ -102,7 +102,7 @@ class RsvpApiTest(unittest.TestCase):
         status, _, body = self.request('GET', '/')
         self.assertEqual(status, 200)
         self.assertIn(b'Pembuat Undangan', body)
-        for link in (b'href="/buat"', b'href="/demo"', b'href="/demo2"'):
+        for link in (b'href="buat.html"', b'href="demo/index.html"', b'href="demo2/index.html"'):
             self.assertIn(link, body)
 
         for path in ('/buat', '/buat/', '/demo', '/demo/', '/demo2', '/demo2/'):

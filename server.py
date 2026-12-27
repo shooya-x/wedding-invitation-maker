@@ -34,9 +34,16 @@ PUBLISH_LIMIT = 10       # maksimal terbit undangan baru per IP ...
 PUBLISH_WINDOW = 3600    # ... per jam
 RESERVED_SLUGS = ('api', 'u', 'buat', 'demo', 'demo2')
 CLEAN_PATHS = {
-    '/buat': '/buat.html', '/buat/': '/buat.html',
+    '/buat': '/buat.html',
     '/demo': '/demo/index.html', '/demo/': '/demo/index.html',
     '/demo2': '/demo2/index.html', '/demo2/': '/demo2/index.html',
+}
+CLEAN_REDIRECTS = {
+    '/index.html': '/',
+    '/buat.html': '/buat',
+    '/buat/': '/buat',
+    '/demo/index.html': '/demo',
+    '/demo2/index.html': '/demo2',
 }
 
 _db = None
@@ -309,10 +316,25 @@ class Handler(SimpleHTTPRequestHandler):
             return
         self.send_error(404)
 
+    def _redirect_clean(self):
+        parts = urlsplit(self.path)
+        target = CLEAN_REDIRECTS.get(parts.path)
+        if not target:
+            return False
+        if parts.query:
+            target += '?' + parts.query
+        self.send_response(302)
+        self.send_header('Location', target)
+        self.send_header('Content-Length', '0')
+        self.end_headers()
+        return True
+
     def do_HEAD(self):
         path = urlsplit(self.path).path
         if path.startswith('/api/'):
             self.send_error(405)
+            return
+        if self._redirect_clean():
             return
         if path in CLEAN_PATHS:
             self.path = CLEAN_PATHS[path]
@@ -343,6 +365,8 @@ class Handler(SimpleHTTPRequestHandler):
             return
         if parts.path.startswith('/api/'):
             self._send_json(404, {'error': 'Endpoint tidak ditemukan.'})
+            return
+        if self._redirect_clean():
             return
         if parts.path in CLEAN_PATHS:
             self.path = CLEAN_PATHS[parts.path]

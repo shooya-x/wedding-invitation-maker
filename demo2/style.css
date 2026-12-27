@@ -90,7 +90,7 @@ h1, h2, h3, h4 {
   width: min(240px, 68%);
   height: 32px;
   margin: 0.9rem auto 1.75rem;
-  background: url("assets/divider.svg") no-repeat center / contain;
+  background: url("../assets/divider.svg") no-repeat center / contain;
 }
 
 .lead {
@@ -121,7 +121,7 @@ h1, h2, h3, h4 {
   position: absolute;
   width: 44px;
   height: 44px;
-  background: url("assets/corner.svg") no-repeat center / contain;
+  background: url("../assets/corner.svg") no-repeat center / contain;
   pointer-events: none;
 }
 
@@ -480,7 +480,7 @@ h1, h2, h3, h4 {
   left: 6px;
   width: 34px;
   height: 34px;
-  background: url("assets/corner.svg") no-repeat center / contain;
+  background: url("../assets/corner.svg") no-repeat center / contain;
   pointer-events: none;
   display: none;
 }
